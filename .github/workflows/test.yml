@@ -149,7 +149,10 @@ jobs:
       - name: Alleger la version 3D pour GitHub Pages
         run: |
           rm -rf site/test3d/modeles/stades-ultra site/test3d/modeles/boss-plein site/test3d/decors-ultra/halloween-* site/test3d/halloween/*-en.mp4 site/test3d/halloween/*-en.jpg site/test3d/halloween/*-en.webp
-          # /test/ complet (~670 Mo) + /test3d/ allege (~220 Mo) : sous le plafond, mais de peu.
+          # 25/12/2026 (accord de l'auteur) : la Legende ouverte a tous a fait passer l'ensemble a 1 038 Mo. /test/ laisse a
+          # son tour les stades ultra et les boss pleins (~74 Mo) : le jeu y prend leurs versions legeres.
+          rm -rf site/test/modeles/stades-ultra site/test/modeles/boss-plein
+          du -sb site/test site/test3d
           octets=$(du -sb site | cut -f1)
           echo "GitHub Pages : $octets octets"
           [ "$octets" -le 1000000000 ] || { echo "::error::Au-dessus d'1 Go : alleger /test/ aussi (meme liste que /test3d/)"; exit 1; }
