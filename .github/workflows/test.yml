@@ -44,10 +44,23 @@ jobs:
       construire: ${{ steps.v.outputs.construire }}
       version: ${{ steps.v.outputs.version }}
     steps:
+      # Le depot du jeu passe prive : JEU_LECTURE est un jeton limite a sa lecture.
+      # Sans lui on lit anonymement, ce qui ne marche que tant qu'il est public.
       - id: v
+        env:
+          JETON: ${{ secrets.JEU_LECTURE }}
         run: |
-          main=$(git ls-remote "https://github.com/$JEU" refs/heads/main | cut -f1)
-          b3d=$(git ls-remote "https://github.com/$JEU" "refs/heads/$BRANCHE_3D" | cut -f1)
+          lire() {
+            if [ -n "$JETON" ]; then
+              git -c "http.extraHeader=Authorization: Basic $(printf 'x-access-token:%s' "$JETON" | base64 -w0)" ls-remote "https://github.com/$JEU" "$1"
+            else
+              GIT_TERMINAL_PROMPT=0 git ls-remote "https://github.com/$JEU" "$1"
+            fi
+          }
+          main=$(lire refs/heads/main | cut -f1)
+          b3d=$(lire "refs/heads/$BRANCHE_3D" | cut -f1)
+          # Illisible : on s'arrete ici, la version deja en ligne reste servie.
+          [ -n "$main" ] || { echo "::error::Depot du jeu illisible : secret JEU_LECTURE absent ou expire."; exit 1; }
           version="main=$main 3d=${b3d:-aucune}"
           echo "version=$version" >> "$GITHUB_OUTPUT"
           publie=$(curl -fsS "$SITE/version.txt" 2>/dev/null || true)
@@ -69,6 +82,7 @@ jobs:
           repository: benbezi-dev/sprinter-game
           ref: main
           path: jeu
+          token: ${{ secrets.JEU_LECTURE || github.token }}
       - uses: actions/setup-node@v4
         with:
           node-version: 22
