@@ -166,6 +166,9 @@ jobs:
           # 25/12/2026 (accord de l'auteur) : la Legende ouverte a tous a fait passer l'ensemble a 1 038 Mo. /test/ laisse a
           # son tour les stades ultra et les boss pleins (~74 Mo) : le jeu y prend leurs versions legeres.
           rm -rf site/test/modeles/stades-ultra site/test/modeles/boss-plein
+          # 02/01/2027 (accord de l'auteur) : la salle d'Aubiere (8 Mo) ne tenait plus. /test/ laisse aussi les medias anglais
+          # d'Halloween (81 Mo) et ses decors haute densite (70 Mo) : le jeu y prend les decors ordinaires.
+          rm -rf site/test/decors-ultra/halloween-* site/test/halloween/*-en.mp4 site/test/halloween/*-en.jpg site/test/halloween/*-en.webp
           du -sb site/test site/test3d
           octets=$(du -sb site | cut -f1)
           echo "GitHub Pages : $octets octets"
